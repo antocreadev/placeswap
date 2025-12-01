@@ -1,50 +1,95 @@
-# Welcome to your Expo app 👋
+## PlaceSwap 🚗📍
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Prototype d'application d'échange/repérage de places de stationnement construit avec Expo + Expo Router.
 
-## Get started
+### Fonctionnalités implémentées
 
-1. Install dependencies
+- Authentification locale (inscription / connexion) avec hash SHA-256 (expo-crypto)
+- Onboarding en 4 étapes (catégorie, marque, modèle, couleur)
+- Carte (react-native-maps) affichant :
+  - Votre position (après permission localisation)
+  - Utilisateurs fictifs dans un rayon configuré (anneau de couleur selon statut)
+  - Cercle de rayon (km) ajustable
+- Statuts utilisateurs :
+  - idle (neutre)
+  - searching (je cherche une place)
+  - leaving (je quitte ma place)
+- Changement de statut via boutons flottants
+- Fiche rapide d'un autre utilisateur en tapant son marker
+- Messagerie locale in-memory (conversations et envois persistés via AsyncStorage)
+- Persistance : utilisateur, véhicule, statut, rayon, conversations
 
-   ```bash
-   npm install
-   ```
+### Stack
 
-2. Start the app
+| Domaine      | Choix                                     |
+| ------------ | ----------------------------------------- |
+| Navigation   | Expo Router (file-based)                  |
+| Carte        | react-native-maps                         |
+| Localisation | expo-location                             |
+| Stockage     | @react-native-async-storage/async-storage |
+| Hash         | expo-crypto                               |
+| UI           | React Native core + styles simples        |
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### Démarrage
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Scanner le QR code dans Expo Go (ou lancer iOS / Android / Web).
 
-## Learn more
+### Parcours utilisateur
 
-To learn more about developing your project with Expo, look at the following resources:
+1. Inscription (username + mot de passe, email/tel optionnels)
+2. Onboarding véhicule (4 écrans)
+3. Arrive sur l'onglet Carte
+4. Ajuste rayon si besoin (+ / - en haut à droite)
+5. Change statut (Je cherche / Je pars / Reset)
+6. Ouvre un marker pour voir un profil
+7. Lance une conversation depuis l'onglet Messages (actuellement uniquement via liste après création d'un premier message depuis code – extension future : bouton sur fiche profil)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Architecture des dossiers
 
-## Join the community
+```
+app/
+   (auth)/        écrans sign-in / sign-up
+   onboarding/    flow véhicule
+   (tabs)/        onglets carte, messages, etc.
+stores/          contexte utilisateur + conversations
+types/           types de données (User, Vehicle, etc.)
+```
 
-Join our community of developers creating universal apps.
+### Améliorations futures (proposition)
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Backend temps réel (ex: Supabase / Firebase) pour vraies positions utilisateurs
+- Matching intelligent (notification quand quelqu'un leaving proche d'un searching)
+- Système de réputation / confirmations d'échange
+- Sockets pour états live
+- Upload photo véhicule / avatar
+- Sécurité : salage + dérivation de clé (PBKDF2/Argon2) côté serveur
+- Filtrage par catégorie de véhicule
+- Push notifications (expo-notifications)
+
+### Notes techniques
+
+- Distance filtrage : approximation rapide (conversion lat ~111km, lng ~85km) — à remplacer par haversine côté backend.
+- Données fictives générées dans `stores/user-store.tsx` pour démo.
+
+### Maintenance
+
+Vérifier types :
+
+```bash
+npx tsc --noEmit
+```
+
+Linter :
+
+```bash
+npm run lint
+```
+
+### Licence
+
+Prototype interne. Ajouter une licence si distribution publique.

@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Votre position est utilisée pour afficher les autres utilisateurs proches et la zone de recherche de places de parking."
+      }
     },
     "android": {
       "adaptiveIcon": {
